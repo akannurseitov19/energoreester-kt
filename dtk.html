@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ДТК — Энергореестр КТ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<div class="page">
+  <h1 class="page-title">ДТК — Дирекция Телеком Комплект</h1>
+  <div id="tbl_dtk"></div>
+
+  <div style="margin-top:16px;display:flex;gap:10px">
+    <button class="btn btn-primary" onclick="exportBranchJson(['dtk'])">
+      ⬇ Экспорт данных ДТК (JSON)
+    </button>
+    <label class="btn" style="background:var(--border);cursor:pointer">
+      ⬆ Импорт данных (JSON)
+      <input type="file" accept=".json" style="display:none"
+             onchange="importBranchJson(this.files[0],['dtk'])">
+    </label>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/table.js"></script>
+<script src="js/export.js"></script>
+<script>
+const u = requireRole("dtk","admin");
+if (u) {
+  renderNav();
+  buildTable("tbl_dtk", "dtk", [
+    { key:"settlement",          label:"Населённый пункт" },
+    { key:"branch",              label:"Филиал / Подразделение" },
+    { key:"address",             label:"Адрес объекта" },
+    { key:"equipment_group",     label:"Группа оборудования" },
+    { key:"responsible_division",label:"Ответственный дивизион" },
+    { key:"equipment_units",     label:"Единица оборудования",       type:"number" },
+    { key:"power",               label:"Мощность" },
+    { key:"work_hours",          label:"Время работы" },
+    { key:"transport_location",  label:"Место регистрации а/т" },
+    { key:"transport_type",      label:"Вид транспорта" },
+    { key:"fuel_type",           label:"Тип топлива" },
+    { key:"engine_volume",       label:"Объём двигателя",            type:"number" },
+    { key:"mileage",             label:"Пробег, км",                 type:"number" },
+    { key:"area",                label:"Площадь, м²",               type:"number" },
+    { key:"heating_type",        label:"Вид отопления" },
+    { key:"heat_consumption",    label:"Потребление теплоэнергии, Гкал", type:"number" },
+    { key:"water_consumption",   label:"Потребление воды",           type:"number" },
+    { key:"water_accounting",    label:"Учёт водопотребления" },
+    { key:"staff_count",         label:"Кол-во персонала",           type:"number" },
+  ], "Новая запись ДТК");
+}
+</script>
+</body>
+</html>

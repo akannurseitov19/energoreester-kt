@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>СФ — Энергореестр КТ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<div class="page">
+  <h1 class="page-title">СФ (Сервисная Фабрика)</h1>
+
+  <!-- Недвижимость -->
+  <h2 class="section-title" id="realestate">Объекты недвижимости</h2>
+  <div id="tbl_sfre"></div>
+
+  <!-- Автотранспорт -->
+  <h2 class="section-title" id="transport">Автотранспорт</h2>
+  <div id="tbl_sftr"></div>
+
+  <div style="margin-top:16px;display:flex;gap:10px">
+    <button class="btn btn-primary" onclick="exportBranchJson(['sf_realestate','sf_transport'])">
+      ⬇ Экспорт данных СФ (JSON)
+    </button>
+    <label class="btn" style="background:var(--border);cursor:pointer">
+      ⬆ Импорт данных (JSON)
+      <input type="file" accept=".json" style="display:none"
+             onchange="importBranchJson(this.files[0],['sf_realestate','sf_transport'])">
+    </label>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/table.js"></script>
+<script src="js/export.js"></script>
+<script>
+const u = requireRole("sf","admin");
+if (u) {
+  renderNav();
+
+  // ── Недвижимость ──────────────────────────────────────────────────────────
+  buildTable("tbl_sfre", "sf_realestate", [
+    { key:"region",           label:"Регион",                    options: SF_REGIONS },
+    { key:"branch",           label:"Филиал / Подразделение" },
+    { key:"object_name",      label:"Объект" },
+    { key:"address",          label:"Адрес объекта" },
+    { key:"area",             label:"Площадь, м²",              type:"number" },
+    { key:"heating_type",     label:"Вид отопления",             options: HEATING_TYPES },
+    { key:"heat_consumption", label:"Потребление теплоэнергии, Гкал", type:"number" },
+    { key:"boiler_capacity",  label:"Заводская мощность котлов" },
+    { key:"water_consumption",label:"Потребление воды",          type:"number" },
+    { key:"water_accounting", label:"Учёт водопотребления" },
+    { key:"staff_count",      label:"Кол-во персонала",          type:"number" },
+  ], "Новый объект недвижимости");
+
+  // ── Автотранспорт ─────────────────────────────────────────────────────────
+  buildTable("tbl_sftr", "sf_transport", [
+    { key:"region",               label:"Регион",                    options: SF_REGIONS },
+    { key:"car_brand",            label:"Марка автомобиля / механизма" },
+    { key:"year",                 label:"Год выпуска",               type:"number" },
+    { key:"gov_number",           label:"Гос. номер" },
+    { key:"assignment",           label:"Закрепление" },
+    { key:"planned_mileage",      label:"Планируемый пробег, км",    type:"number" },
+    { key:"avg_monthly_mileage",  label:"Средний пробег, км/мес",    type:"number" },
+    { key:"avg_fuel_consumption", label:"Расход топлива на 100 км, л", type:"number" },
+    { key:"fuel_ai92",            label:"АИ-92, л",                  type:"number" },
+    { key:"fuel_diesel",          label:"Дизтопливо (летнее), л",    type:"number" },
+    { key:"fuel_gas",             label:"Газ, л",                    type:"number" },
+    { key:"fuel_price",           label:"Цена топлива, тг без НДС",  type:"number" },
+    { key:"fuel_sum_year",        label:"Сумма на год, тыс.тг",      type:"number" },
+    { key:"gas_price",            label:"Цена ГАЗ, тг без НДС",      type:"number" },
+    { key:"gas_sum_year",         label:"Сумма ГАЗ на год, тыс.тг",  type:"number" },
+    { key:"note",                 label:"Примечание",                type:"textarea", span:true },
+  ], "Новое транспортное средство");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ДИТ — Энергореестр КТ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<div class="page">
+  <h1 class="page-title">ДИТ (ДАИКТ)</h1>
+  <div id="tbl_dit"></div>
+
+  <div style="margin-top:16px;display:flex;gap:10px">
+    <button class="btn btn-primary" onclick="exportBranchJson(['dit'])">
+      ⬇ Экспорт данных ДИТ (JSON)
+    </button>
+    <label class="btn" style="background:var(--border);cursor:pointer">
+      ⬆ Импорт данных (JSON)
+      <input type="file" accept=".json" style="display:none"
+             onchange="importBranchJson(this.files[0],['dit'])">
+    </label>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/table.js"></script>
+<script src="js/export.js"></script>
+<script>
+const u = requireRole("dit","admin");
+if (u) {
+  renderNav();
+  buildTable("tbl_dit", "dit", [
+    { key:"division",            label:"Ответственный дивизион / Подразделение", span:true },
+    { key:"equipment_units",     label:"Единица оборудования",                  type:"number" },
+    { key:"power",               label:"Мощность" },
+    { key:"work_hours",          label:"Время работы" },
+    { key:"transport_location",  label:"Место регистрации а/т" },
+    { key:"transport_type",      label:"Вид транспорта" },
+    { key:"fuel_type",           label:"Тип топлива" },
+    { key:"engine_volume",       label:"Объём двигателя",                       type:"number" },
+    { key:"mileage",             label:"Пробег, км",                            type:"number" },
+    { key:"area_central",        label:"Площадь (центр. отопление), м²",        type:"number" },
+    { key:"heat_central",        label:"Теплоэнергия (центр.), Гкал",           type:"number" },
+    { key:"area_own",            label:"Площадь (собств. отопление), м²",       type:"number" },
+    { key:"fuel_own",            label:"Вид топлива (собств.)" },
+    { key:"boiler_capacity",     label:"Заводская мощность котлов" },
+    { key:"water_accounting",    label:"Учёт водопотребления" },
+    { key:"staff_count",         label:"Кол-во персонала",                      type:"number" },
+  ], "Новая запись ДИТ");
+}
+</script>
+</body>
+</html>

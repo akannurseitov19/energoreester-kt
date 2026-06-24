@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Администратор — Энергореестр КТ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<div class="page">
+  <h1 class="page-title">Панель администратора</h1>
+
+  <!-- Excel export -->
+  <div class="card">
+    <div class="card-title">Сводный реестр</div>
+    <p style="color:var(--muted);margin-bottom:16px">
+      Формирует Excel-файл со всеми данными по всем филиалам (10 листов).
+      Перед выгрузкой загрузите JSON-файлы от каждого филиала ниже.
+    </p>
+    <button class="btn btn-export" onclick="exportAllToExcel()">
+      ⬇ Сформировать сводный Excel
+    </button>
+  </div>
+
+  <!-- Import from branches -->
+  <div class="card">
+    <div class="card-title">Загрузка данных от филиалов</div>
+    <p style="color:var(--muted);margin-bottom:16px">
+      Каждый филиал экспортирует свои данные в JSON и присылает файл.
+      Загрузите каждый файл — данные добавятся в реестр.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+      <div>
+        <div style="font-weight:600;margin-bottom:6px">📁 СФ</div>
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;display:inline-flex">
+          Загрузить JSON СФ
+          <input type="file" accept=".json" style="display:none"
+            onchange="importBranchJson(this.files[0],['sf_realestate','sf_transport'])">
+        </label>
+      </div>
+      <div>
+        <div style="font-weight:600;margin-bottom:6px">📁 ДТК</div>
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;display:inline-flex">
+          Загрузить JSON ДТК
+          <input type="file" accept=".json" style="display:none"
+            onchange="importBranchJson(this.files[0],['dtk'])">
+        </label>
+      </div>
+      <div>
+        <div style="font-weight:600;margin-bottom:6px">📁 ДИТ</div>
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;display:inline-flex">
+          Загрузить JSON ДИТ
+          <input type="file" accept=".json" style="display:none"
+            onchange="importBranchJson(this.files[0],['dit'])">
+        </label>
+      </div>
+      <div>
+        <div style="font-weight:600;margin-bottom:6px">📁 ОДС</div>
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;display:inline-flex">
+          Загрузить JSON ОДС
+          <input type="file" accept=".json" style="display:none"
+            onchange="importBranchJson(this.files[0],['ods_dga','ods_transformers','ods_conditioners','ods_lighting','ods_epu','ods_cod'])">
+        </label>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn btn-danger btn-sm" onclick="clearAll()">
+        🗑 Очистить все данные
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="card">
+    <div class="card-title">Статус данных</div>
+    <div class="stats-grid" id="stats"></div>
+  </div>
+
+  <!-- Quick view links -->
+  <div class="card">
+    <div class="card-title">Быстрый просмотр</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <a href="sf.html" class="btn btn-primary btn-sm">СФ — Недвижимость</a>
+      <a href="sf.html#transport" class="btn btn-primary btn-sm">СФ — Транспорт</a>
+      <a href="dtk.html" class="btn btn-primary btn-sm">ДТК</a>
+      <a href="dit.html" class="btn btn-primary btn-sm">ДИТ</a>
+      <a href="ods.html#dga" class="btn btn-primary btn-sm">ОДС — ДГА</a>
+      <a href="ods.html#transformers" class="btn btn-primary btn-sm">ОДС — Трансформаторы</a>
+      <a href="ods.html#conditioners" class="btn btn-primary btn-sm">ОДС — Кондиционеры</a>
+      <a href="ods.html#lighting" class="btn btn-primary btn-sm">ОДС — Освещение</a>
+      <a href="ods.html#epu" class="btn btn-primary btn-sm">ОДС — ЭПУ</a>
+      <a href="ods.html#cod" class="btn btn-primary btn-sm">ОДС — ЦОДы</a>
+    </div>
+  </div>
+</div>
+
+<!-- SheetJS CDN -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/export.js"></script>
+<script>
+requireRole("admin");
+renderNav();
+renderStats();
+
+function renderStats() {
+  const sections = [
+    { key:"sf_realestate",    label:"СФ — Недвижимость" },
+    { key:"sf_transport",     label:"СФ — Автотранспорт" },
+    { key:"dtk",              label:"ДТК" },
+    { key:"dit",              label:"ДИТ" },
+    { key:"ods_dga",          label:"ОДС — ДГА" },
+    { key:"ods_transformers", label:"ОДС — Трансформаторы" },
+    { key:"ods_conditioners", label:"ОДС — Кондиционеры" },
+    { key:"ods_lighting",     label:"ОДС — Освещение" },
+    { key:"ods_epu",          label:"ОДС — ЭПУ" },
+    { key:"ods_cod",          label:"ОДС — ЦОДы" },
+  ];
+  document.getElementById("stats").innerHTML = sections.map(s => {
+    const rows = dbGet(s.key);
+    const last = dbLastUpdated(s.key);
+    return `<div class="stat-card">
+      <div class="label">${esc(s.label)}</div>
+      <div class="count">${rows.length}</div>
+      <div class="last">${last ? fmtDate(last) : "нет данных"}</div>
+    </div>`;
+  }).join("");
+}
+
+function clearAll() {
+  if (!confirm("Удалить ВСЕ данные из всех разделов? Это действие нельзя отменить.")) return;
+  ["sf_realestate","sf_transport","dtk","dit",
+   "ods_dga","ods_transformers","ods_conditioners","ods_lighting","ods_epu","ods_cod"]
+  .forEach(k => dbSet(k, []));
+  renderStats();
+  alert("Все данные удалены.");
+}
+</script>
+</body>
+</html>

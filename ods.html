@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ОДС — Энергореестр КТ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<div class="page">
+  <h1 class="page-title">ОДС — Объединённая Диспетчерская Служба</h1>
+
+  <div class="section-nav">
+    <a href="#dga"          onclick="show('dga')">ДГА</a>
+    <a href="#transformers" onclick="show('transformers')">Трансформаторы</a>
+    <a href="#conditioners" onclick="show('conditioners')">Кондиционеры</a>
+    <a href="#lighting"     onclick="show('lighting')">Освещение</a>
+    <a href="#epu"          onclick="show('epu')">ЭПУ</a>
+    <a href="#cod"          onclick="show('cod')">ЦОДы</a>
+  </div>
+
+  <div id="sec_dga">
+    <h2 class="section-title">ДГА (Дизель-генераторные агрегаты)</h2>
+    <div id="tbl_dga"></div>
+  </div>
+  <div id="sec_transformers" style="display:none">
+    <h2 class="section-title">Трансформаторы</h2>
+    <div id="tbl_tr"></div>
+  </div>
+  <div id="sec_conditioners" style="display:none">
+    <h2 class="section-title">Кондиционеры</h2>
+    <div id="tbl_cond"></div>
+  </div>
+  <div id="sec_lighting" style="display:none">
+    <h2 class="section-title">Освещение</h2>
+    <div id="tbl_light"></div>
+  </div>
+  <div id="sec_epu" style="display:none">
+    <h2 class="section-title">ЭПУ (Электропитающие установки)</h2>
+    <div id="tbl_epu"></div>
+  </div>
+  <div id="sec_cod" style="display:none">
+    <h2 class="section-title">ЦОДы (Центры обработки данных)</h2>
+    <div id="tbl_cod"></div>
+  </div>
+
+  <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary"
+      onclick="exportBranchJson(['ods_dga','ods_transformers','ods_conditioners','ods_lighting','ods_epu','ods_cod'])">
+      ⬇ Экспорт данных ОДС (JSON)
+    </button>
+    <label class="btn" style="background:var(--border);cursor:pointer">
+      ⬆ Импорт данных (JSON)
+      <input type="file" accept=".json" style="display:none"
+        onchange="importBranchJson(this.files[0],['ods_dga','ods_transformers','ods_conditioners','ods_lighting','ods_epu','ods_cod'])">
+    </label>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/table.js"></script>
+<script src="js/export.js"></script>
+<script>
+const SECTIONS = ["dga","transformers","conditioners","lighting","epu","cod"];
+
+function show(id) {
+  SECTIONS.forEach(s => {
+    document.getElementById("sec_" + s).style.display = s === id ? "" : "none";
+  });
+  document.querySelectorAll(".section-nav a").forEach(a => {
+    a.classList.toggle("active", a.getAttribute("href") === "#" + id);
+  });
+}
+
+const u = requireRole("ods","admin");
+if (u) {
+  renderNav();
+
+  // ── ДГА ───────────────────────────────────────────────────────────────────
+  buildTable("tbl_dga", "ods_dga", [
+    { key:"region",               label:"Область / Город / Район" },
+    { key:"branch",               label:"Филиал / Подразделение" },
+    { key:"address",              label:"Адрес объекта" },
+    { key:"equipment_group",      label:"Группа оборудования" },
+    { key:"responsible_division", label:"Ответственный дивизион" },
+    { key:"equipment_units",      label:"Единица оборудования",          type:"number" },
+    { key:"power",                label:"Мощность" },
+    { key:"work_hours",           label:"Время работы" },
+    { key:"fuel_type",            label:"Вид топлива" },
+    { key:"dt_norm_consumption",  label:"Норма расхода ДТ (100%), л/час", type:"number" },
+    { key:"dt_consumption",       label:"Потребление ДТ, л/час",          type:"number" },
+  ], "Новая запись ДГА");
+
+  // ── Трансформаторы ────────────────────────────────────────────────────────
+  buildTable("tbl_tr", "ods_transformers", [
+    { key:"object_name",     label:"Название объекта" },
+    { key:"location",        label:"Место нахождения" },
+    { key:"equipment_name",  label:"Наименование оборудования" },
+    { key:"equipment_brand", label:"Марка оборудования" },
+    { key:"power_kva",       label:"Мощность, кВА",  type:"number" },
+  ], "Новый трансформатор");
+
+  // ── Кондиционеры ─────────────────────────────────────────────────────────
+  buildTable("tbl_cond", "ods_conditioners", [
+    { key:"settlement",           label:"Населённый пункт" },
+    { key:"branch",               label:"Филиал / Подразделение" },
+    { key:"address",              label:"Адрес объекта" },
+    { key:"equipment_group",      label:"Группа оборудования" },
+    { key:"responsible_division", label:"Ответственный дивизион" },
+    { key:"equipment_name",       label:"Наименование оборудования" },
+    { key:"power_kw",             label:"Мощность, кВт",              type:"number" },
+    { key:"annual_consumption",   label:"Потребление годовое, кВт",   type:"number" },
+    { key:"monthly_consumption",  label:"Потребление ежемес., кВт",   type:"number" },
+  ], "Новый кондиционер");
+
+  // ── Освещение ─────────────────────────────────────────────────────────────
+  buildTable("tbl_light", "ods_lighting", [
+    { key:"settlement",           label:"Населённый пункт" },
+    { key:"branch",               label:"Филиал / Подразделение" },
+    { key:"equipment_group",      label:"Группа оборудования" },
+    { key:"responsible_division", label:"Ответственный дивизион" },
+    { key:"equipment_units",      label:"Единица оборудования",    type:"number" },
+    { key:"power_w",              label:"Мощность, Вт",            type:"number" },
+    { key:"work_hours_per_day",   label:"Время работы, ч/день",    type:"number" },
+    { key:"quantity",             label:"Количество",              type:"number" },
+    { key:"annual_consumption",   label:"Потребление, кВт в год",  type:"number" },
+  ], "Новая запись освещения");
+
+  // ── ЭПУ ───────────────────────────────────────────────────────────────────
+  buildTable("tbl_epu", "ods_epu", [
+    { key:"region",               label:"Область" },
+    { key:"settlement",           label:"Населённый пункт" },
+    { key:"branch",               label:"Филиал / Подразделение" },
+    { key:"equipment_group",      label:"Группа оборудования" },
+    { key:"responsible_division", label:"Ответственный дивизион" },
+    { key:"equipment_units",      label:"Единица оборудования" },
+    { key:"current_load_a",       label:"Факт. ток нагрузки, А",   type:"number" },
+    { key:"voltage_v",            label:"Напряжение, В",            type:"number" },
+    { key:"power_kw",             label:"Мощность, кВт",            type:"number" },
+    { key:"annual_consumption",   label:"Потребление годовое",      type:"number" },
+    { key:"monthly_consumption",  label:"Потребление ежемес.",      type:"number" },
+  ], "Новая запись ЭПУ");
+
+  // ── ЦОДы ──────────────────────────────────────────────────────────────────
+  buildTable("tbl_cod", "ods_cod", [
+    { key:"region",                   label:"Наименование региона" },
+    { key:"address",                  label:"Адрес объекта" },
+    { key:"tech_object",              label:"Наименование технол. объекта" },
+    { key:"responsible_division",     label:"Ответственный дивизион" },
+    { key:"total_power_kw",           label:"Общая подкл. мощность, кВт",       type:"number" },
+    { key:"useful_power_kw",          label:"Полезная подкл. мощность",          type:"number" },
+    { key:"pue",                      label:"PUE по мощности",                   type:"number" },
+    { key:"current_year_consumption", label:"Потребление тек. год, кВт·ч",       type:"number" },
+    { key:"prev_year_consumption",    label:"Потребление пред. год, кВт·ч",      type:"number" },
+    { key:"note",                     label:"Примечание",                        type:"textarea", span:true },
+  ], "Новый ЦОД");
+
+  // Activate section from hash
+  const hash = window.location.hash.replace("#","") || "dga";
+  show(SECTIONS.includes(hash) ? hash : "dga");
+}
+</script>
+</body>
+</html>
